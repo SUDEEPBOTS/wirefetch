@@ -1,0 +1,48 @@
+{
+  "name": "yuki-turbo",
+  "version": "0.1.0",
+  "description": "Ultra-fast Pure Rust networking SDK (N-API + HTTP/2 Keep-Alive daemon) for VPS and Heroku runtimes",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "bin": {
+    "yuki-turbo": "bin/yuki-turbo.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SUDEEPBOTS/yuki-turbo.git"
+  },
+  "bugs": {
+    "url": "https://github.com/SUDEEPBOTS/yuki-turbo/issues"
+  },
+  "homepage": "https://github.com/SUDEEPBOTS/yuki-turbo#readme",
+  "scripts": {
+    "build": "cargo build --release --workspace && node scripts/stage-binaries.mjs",
+    "test": "node --test test/client.test.mjs",
+    "bench": "node scripts/benchmark.mjs"
+  },
+  "keywords": [
+    "rust",
+    "napi-rs",
+    "http2",
+    "keep-alive",
+    "range-download",
+    "dns-cache",
+    "vps",
+    "heroku",
+    "yukiapi"
+  ],
+  "author": "Sudeep Mandal <sudeeptelegram@gmail.com>",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "bin/",
+    "native/",
+    "python/",
+    "README.md",
+    "LICENSE"
+  ]
+}

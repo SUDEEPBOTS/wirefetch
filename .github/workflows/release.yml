@@ -1,0 +1,38 @@
+name: Release Binaries
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux-x64:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Build & stage release artifacts
+        run: |
+          npm run build
+          npm test
+
+      - name: Package npm tarball
+        run: npm pack
+
+      - name: Upload GitHub Release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            native/yuki-turbo
+            native/yuki-turbo.*.node
+            yuki-turbo-*.tgz
+          generate_release_notes: true

@@ -1,0 +1,13 @@
+node_modules/
+target/
+*.node
+!index.js
+!index.d.ts
+.DS_Store
+*.log
+*.mp3
+*.m4a
+*.mp4
+.env
+__pycache__/
+native/

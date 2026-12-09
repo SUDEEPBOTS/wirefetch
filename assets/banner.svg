@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090d16"/>
+      <stop offset="55%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="400" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="50%" stop-color="#818cf8"/>
+      <stop offset="100%" stop-color="#f472b6"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="300" rx="20" fill="url(#bg)"/>
+  <rect x="24" y="24" width="1152" height="252" rx="14" stroke="#1e293b" stroke-width="2" fill="none"/>
+  <rect x="68" y="64" width="140" height="30" rx="15" fill="#1e293b" stroke="#38bdf8" stroke-width="1"/>
+  <text x="138" y="84" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700">PURE RUST SDK</text>
+  <text x="68" y="156" fill="url(#accent)" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="64" font-weight="800" letter-spacing="-1.5">yuki-turbo</text>
+  <text x="70" y="198" fill="#cbd5e1" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="22" font-weight="500">HTTP/2 Keep-Alive Pooling • RAM DNS Cache • Parallel 206 Range Engine</text>
+  <text x="70" y="238" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15">Native Node.js N-API Addon  |  Loopback Rust Daemon for Python Bots  |  VPS &amp; Heroku Ready</text>
+</svg>
