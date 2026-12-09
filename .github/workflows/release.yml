@@ -32,7 +32,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            native/yuki-turbo
-            native/yuki-turbo.*.node
-            yuki-turbo-*.tgz
+            native/wirefetch
+            native/wirefetch.*.node
+            wirefetch-*.tgz
           generate_release_notes: true

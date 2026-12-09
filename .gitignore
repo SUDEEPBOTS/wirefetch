@@ -9,5 +9,6 @@ target/
 *.m4a
 *.mp4
 .env
+*.tgz
 __pycache__/
 native/

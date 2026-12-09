@@ -1,0 +1,17 @@
+[package]
+name = "wirefetch-cli"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/SUDEEPBOTS/wirefetch"
+description = "Native Rust CLI and loopback Keep-Alive acceleration daemon for VPS & Heroku runtimes"
+
+[[bin]]
+name = "wirefetch"
+path = "src/main.rs"
+
+[dependencies]
+axum = "0.7"
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+wirefetch-core = { path = "../wirefetch-core" }

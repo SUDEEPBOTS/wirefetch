@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="./assets/banner.svg" alt="yuki-turbo banner" width="100%" />
+<img src="./assets/banner.svg" alt="wirefetch banner" width="100%" />
 
-# yuki-turbo
+# wirefetch
 
 **High-throughput Pure Rust networking SDK (`N-API` + HTTP/2 Keep-Alive daemon) engineered for low-latency media delivery on VPS and Heroku.**
 
-[![CI](https://img.shields.io/github/actions/workflow/status/SUDEEPBOTS/yuki-turbo/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/SUDEEPBOTS/yuki-turbo/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/SUDEEPBOTS/wirefetch/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/SUDEEPBOTS/wirefetch/actions/workflows/ci.yml)
 [![Rust](https://img.shields.io/badge/Rust-1.80%2B-ea580c?style=flat-square&logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![Node.js](https://img.shields.io/badge/Node.js-18%2B-16a34a?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Ready-2563eb?style=flat-square&logo=typescript&logoColor=white)](./index.d.ts)
@@ -22,13 +22,13 @@
 
 General-purpose HTTP clients (`fetch`, `requests`, `aiohttp`, `curl`) often lose valuable milliseconds on shared VPS and Heroku dynos due to repeated DNS resolution, cold TCP/TLS handshakes, runtime memory copies, and single-stream TCP throughput limits.
 
-`yuki-turbo` moves the entire transport layer into a clean, auditable **Rust core** (`crates/yuki-turbo-core`):
+`wirefetch` moves the entire transport layer into a clean, auditable **Rust core** (`crates/wirefetch-core`):
 
 | Capability | Benefit |
 | --- | --- |
 | **Pre-Warmed `rustls` HTTP/2 Pool** | Keeps multiplexed TLS 1.3 sockets hot with `TCP_NODELAY` so subsequent requests pay `0 ms` handshake cost. |
 | **In-Memory DNS Pinning** | Resolves and caches edge Anycast IPs in Rust RAM (`300s` TTL), removing per-request DNS lookup jitter. |
-| **Adaptive `206` Range Engine** | Uses an opening `512 KB` range probe so small streams finish in one round-trip while larger media is fetched efficiently across multiplexed HTTP/2 segments. |
+| **Adaptive `206` Range Engine** | Uses an opening `512 KB` range probe so small streams finish in one round-trip while larger media is fetched across multiplexed HTTP/2 segments. |
 | **Instant Opening Slice** | `firstChunk()` pulls only the initial `128 KB` frame for rapid voice-chat and player startup. |
 | **Hot LRU Memory Cache** | Serves repeated media lookups directly from Rust memory with zero network round-trips. |
 | **Cross-Runtime Bridge** | Runs natively inside **Node.js / TypeScript** via `napi-rs`, or as a loopback HTTP daemon (`127.0.0.1:8787`) for **Python** bots. |
@@ -41,7 +41,7 @@ General-purpose HTTP clients (`fetch`, `requests`, `aiohttp`, `curl`) often lose
 ### Node.js / TypeScript
 
 ```bash
-npm install yuki-turbo
+npm install wirefetch
 ```
 
 ### Build From Source
@@ -49,8 +49,8 @@ npm install yuki-turbo
 Requires Rust (`stable`) and Node.js `>= 18`:
 
 ```bash
-git clone https://github.com/SUDEEPBOTS/yuki-turbo.git
-cd yuki-turbo
+git clone https://github.com/SUDEEPBOTS/wirefetch.git
+cd wirefetch
 npm run build
 npm test
 ```
@@ -62,9 +62,9 @@ npm test
 ### Node.js / TypeScript
 
 ```js
-import { YukiTurboClient } from "yuki-turbo";
+import { WirefetchClient } from "wirefetch";
 
-const client = new YukiTurboClient({
+const client = new WirefetchClient({
   baseUrl: process.env.YUKI_API_URL || "https://v3.yukiapi.site",
   apiKey: process.env.YUKI_API_KEY,
   concurrency: 4,
@@ -90,16 +90,16 @@ Keep your existing Python stack (`YukkiMusic`, `Pyrogram`, `PyTgCalls`, `httpx`)
 
 ```python
 import os
-from python.yuki_turbo import YukiTurboSidecar
+from python.wirefetch import WirefetchSidecar
 
-with YukiTurboSidecar(api_key=os.environ["YUKI_API_KEY"]) as edge:
-    edge.download_file("kJQP7kiw5Fk", "./downloads/track.m4a")
+with WirefetchSidecar(api_key=os.environ["YUKI_API_KEY"]) as wf:
+    wf.download_file("kJQP7kiw5Fk", "./downloads/track.m4a")
 ```
 
 Or launch the standalone daemon alongside your process (`Procfile` / `systemd`):
 
 ```bash
-YUKI_API_KEY=your_key yuki-turbo daemon --addr 127.0.0.1:8787 --concurrency 4
+YUKI_API_KEY=your_key wirefetch daemon --addr 127.0.0.1:8787 --concurrency 4
 ```
 
 Then point local HTTP requests to `http://127.0.0.1:8787/stream/<VIDEO_ID>`. See [`examples/python-bot.py`](./examples/python-bot.py).
@@ -108,7 +108,7 @@ Then point local HTTP requests to `http://127.0.0.1:8787/stream/<VIDEO_ID>`. See
 
 ## API Reference
 
-### `new YukiTurboClient(options?)`
+### `new WirefetchClient(options?)`
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -157,14 +157,14 @@ YUKI_API_KEY=your_key npm run bench
 
 ```bash
 # Start local Keep-Alive daemon on loopback
-YUKI_API_KEY=your_key yuki-turbo daemon --addr 127.0.0.1:8787
+YUKI_API_KEY=your_key wirefetch daemon --addr 127.0.0.1:8787
 
 # Download audio or 720p video directly
-YUKI_API_KEY=your_key yuki-turbo get kJQP7kiw5Fk -o track.m4a
-YUKI_API_KEY=your_key yuki-turbo get kJQP7kiw5Fk --video --quality 720 -o video.mp4
+YUKI_API_KEY=your_key wirefetch get kJQP7kiw5Fk -o track.m4a
+YUKI_API_KEY=your_key wirefetch get kJQP7kiw5Fk --video --quality 720 -o video.mp4
 
 # Run built-in latency and throughput benchmark
-YUKI_API_KEY=your_key yuki-turbo bench kJQP7kiw5Fk --iterations 3
+YUKI_API_KEY=your_key wirefetch bench kJQP7kiw5Fk --iterations 3
 ```
 
 ---
@@ -172,17 +172,17 @@ YUKI_API_KEY=your_key yuki-turbo bench kJQP7kiw5Fk --iterations 3
 ## Project Layout
 
 ```text
-yuki-turbo/
+wirefetch/
 ├── crates/
-│   ├── yuki-turbo-core/   # HTTP/2 pool, RAM DNS resolver, 206 range engine, LRU cache
-│   ├── yuki-turbo-napi/   # Node.js N-API native bindings (YukiTurboClient)
-│   └── yuki-turbo-cli/    # Standalone CLI & loopback HTTP acceleration daemon
+│   ├── wirefetch-core/   # HTTP/2 pool, RAM DNS resolver, 206 range engine, LRU cache
+│   ├── wirefetch-napi/   # Node.js N-API native bindings (WirefetchClient)
+│   └── wirefetch-cli/    # Standalone CLI & loopback HTTP acceleration daemon
 ├── python/
-│   └── yuki_turbo.py      # Zero-dependency YukiTurboSidecar wrapper
-├── examples/              # Node.js & Python starter scripts
-├── docs/                  # Architecture notes
-├── index.js               # Node.js entry point & daemon spawner
-└── index.d.ts             # TypeScript definitions
+│   └── wirefetch.py      # Zero-dependency WirefetchSidecar wrapper
+├── examples/             # Node.js & Python starter scripts
+├── docs/                 # Architecture notes
+├── index.js              # Node.js entry point & daemon spawner
+└── index.d.ts            # TypeScript definitions
 ```
 
 ---

@@ -4,9 +4,9 @@ const { spawn } = require("child_process");
 
 function resolveNativeAddonPath() {
   const candidates = [
-    join(__dirname, "native", `yuki-turbo.${process.platform}-${process.arch}-gnu.node`),
-    join(__dirname, "native", `yuki-turbo.${process.platform}-${process.arch}.node`),
-    join(__dirname, "native", "yuki-turbo.node"),
+    join(__dirname, "native", `wirefetch.${process.platform}-${process.arch}-gnu.node`),
+    join(__dirname, "native", `wirefetch.${process.platform}-${process.arch}.node`),
+    join(__dirname, "native", "wirefetch.node"),
   ];
   for (const p of candidates) {
     if (existsSync(p)) return p;
@@ -19,18 +19,18 @@ function resolveNativeAddonPath() {
 function resolveCliBinaryPath() {
   const ext = process.platform === "win32" ? ".exe" : "";
   const candidates = [
-    join(__dirname, "native", `yuki-turbo${ext}`),
-    join(__dirname, "target", "release", `yuki-turbo${ext}`),
+    join(__dirname, "native", `wirefetch${ext}`),
+    join(__dirname, "target", "release", `wirefetch${ext}`),
   ];
   for (const p of candidates) {
     if (existsSync(p)) return p;
   }
-  throw new Error('Native Rust CLI binary "yuki-turbo" not found. Run "npm run build" first.');
+  throw new Error('Native Rust CLI binary "wirefetch" not found. Run "npm run build" first.');
 }
 
 const nativeBinding = require(resolveNativeAddonPath());
 
-class YukiTurboClient extends nativeBinding.YukiTurboClient {
+class WirefetchClient extends nativeBinding.WirefetchClient {
   async info(id) {
     return JSON.parse(await this.fetchJson(`/info/${encodeURIComponent(id)}`));
   }
@@ -58,7 +58,7 @@ function spawnDaemon(options = {}) {
 }
 
 module.exports = {
-  YukiTurboClient,
+  WirefetchClient,
   spawnDaemon,
   resolveNativeAddonPath,
   resolveCliBinaryPath,

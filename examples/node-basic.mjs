@@ -1,15 +1,15 @@
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-const { YukiTurboClient } = require("../index.js");
+const { WirefetchClient } = require("../index.js");
 
-const apiKey = process.env.YUKI_API_KEY;
+const apiKey = process.env.YUKI_API_KEY || process.env.WIREFETCH_API_KEY;
 if (!apiKey) {
   console.error("Missing YUKI_API_KEY environment variable.");
   process.exit(1);
 }
 
-const client = new YukiTurboClient({
+const client = new WirefetchClient({
   baseUrl: process.env.YUKI_API_URL || "https://v3.yukiapi.site",
   apiKey,
   concurrency: 4,

@@ -1,10 +1,10 @@
 [package]
-name = "yuki-turbo-napi"
+name = "wirefetch-napi"
 version = "0.1.0"
 edition = "2021"
 license = "MIT"
-repository = "https://github.com/SUDEEPBOTS/yuki-turbo"
-description = "Native Node.js N-API bindings for the Pure Rust yuki-turbo-core engine"
+repository = "https://github.com/SUDEEPBOTS/wirefetch"
+description = "Native Node.js N-API bindings for the Pure Rust wirefetch-core engine"
 
 [lib]
 crate-type = ["cdylib"]
@@ -13,7 +13,7 @@ crate-type = ["cdylib"]
 napi = { version = "2", default-features = false, features = ["async", "napi8", "tokio_rt"] }
 napi-derive = "2"
 serde_json = "1"
-yuki-turbo-core = { path = "../yuki-turbo-core" }
+wirefetch-core = { path = "../wirefetch-core" }
 
 [build-dependencies]
 napi-build = "2"

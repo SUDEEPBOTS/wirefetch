@@ -2,10 +2,10 @@ import { createRequire } from "node:module";
 import { performance } from "node:perf_hooks";
 
 const require = createRequire(import.meta.url);
-const { YukiTurboClient } = require("../index.js");
+const { WirefetchClient } = require("../index.js");
 
-const baseUrl = process.env.YUKI_API_URL || "https://v3.yukiapi.site";
-const apiKey = process.env.YUKI_API_KEY || "";
+const baseUrl = process.env.WIREFETCH_API_URL || process.env.YUKI_API_URL || "https://v3.yukiapi.site";
+const apiKey = process.env.WIREFETCH_API_KEY || process.env.YUKI_API_KEY || "";
 const videoId = process.env.YUKI_BENCH_ID || "kJQP7kiw5Fk";
 
 if (!apiKey) {
@@ -26,23 +26,23 @@ console.log(`=== Benchmarking ${baseUrl} on ${videoId} ===`);
 await benchFetchSingle("Node fetch() audio (cold TLS/DNS)", `${baseUrl}/stream/${videoId}?type=audio`);
 await benchFetchSingle("Node fetch() audio (repeat)      ", `${baseUrl}/stream/${videoId}?type=audio`);
 
-const rust = new YukiTurboClient({
+const client = new WirefetchClient({
   baseUrl,
   apiKey,
   concurrency: 4,
   cacheMaxMb: 64,
 });
-const warmMs = await rust.warm(4);
-console.log(`Rust Keep-Alive prewarm(4): ${warmMs.toFixed(1)} ms`);
+const warmMs = await client.warm(4);
+console.log(`wirefetch Keep-Alive warm(4): ${warmMs.toFixed(1)} ms`);
 
-const fc = await rust.firstChunk(videoId, { mediaType: "audio", chunkBytes: 131_072 });
-console.log(`Rust firstChunk(128KB)    : ${fc.data.length} bytes | ${fc.metrics.elapsedMs.toFixed(1)} ms | cache=${fc.metrics.cacheStatus}`);
+const fc = await client.firstChunk(videoId, { mediaType: "audio", chunkBytes: 131_072 });
+console.log(`wirefetch firstChunk(128KB) : ${fc.data.length} bytes | ${fc.metrics.elapsedMs.toFixed(1)} ms | cache=${fc.metrics.cacheStatus}`);
 
-const r1 = await rust.downloadBuffer(videoId, { mediaType: "audio" });
-console.log(`Rust audio (Edge/Range)   : ${r1.metrics.bytes} bytes | ${r1.metrics.elapsedMs.toFixed(1)} ms | ${r1.metrics.mbps.toFixed(1)} Mbps | segs=${r1.metrics.parallelSegments} | cache=${r1.metrics.cacheStatus}`);
+const r1 = await client.downloadBuffer(videoId, { mediaType: "audio" });
+console.log(`wirefetch audio (Edge/Range): ${r1.metrics.bytes} bytes | ${r1.metrics.elapsedMs.toFixed(1)} ms | ${r1.metrics.mbps.toFixed(1)} Mbps | segs=${r1.metrics.parallelSegments} | cache=${r1.metrics.cacheStatus}`);
 
-const r2 = await rust.downloadBuffer(videoId, { mediaType: "audio" });
-console.log(`Rust audio (RAM repeat)   : ${r2.metrics.bytes} bytes | ${r2.metrics.elapsedMs.toFixed(2)} ms | ${r2.metrics.mbps.toFixed(1)} Mbps | cache=${r2.metrics.cacheStatus}`);
+const r2 = await client.downloadBuffer(videoId, { mediaType: "audio" });
+console.log(`wirefetch audio (RAM repeat): ${r2.metrics.bytes} bytes | ${r2.metrics.elapsedMs.toFixed(2)} ms | ${r2.metrics.mbps.toFixed(1)} Mbps | cache=${r2.metrics.cacheStatus}`);
 
-const v1 = await rust.downloadBuffer(videoId, { mediaType: "video", quality: "720" });
-console.log(`Rust video 720p (Parallel): ${v1.metrics.bytes} bytes | ${v1.metrics.elapsedMs.toFixed(1)} ms | ${v1.metrics.mbps.toFixed(1)} Mbps | segs=${v1.metrics.parallelSegments} | cache=${v1.metrics.cacheStatus}`);
+const v1 = await client.downloadBuffer(videoId, { mediaType: "video", quality: "720" });
+console.log(`wirefetch video 720p (Range): ${v1.metrics.bytes} bytes | ${v1.metrics.elapsedMs.toFixed(1)} ms | ${v1.metrics.mbps.toFixed(1)} Mbps | segs=${v1.metrics.parallelSegments} | cache=${v1.metrics.cacheStatus}`);

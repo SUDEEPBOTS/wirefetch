@@ -1,10 +1,10 @@
 [package]
-name = "yuki-turbo-core"
+name = "wirefetch-core"
 version = "0.1.0"
 edition = "2021"
 license = "MIT"
-repository = "https://github.com/SUDEEPBOTS/yuki-turbo"
-description = "Pure Rust high-throughput HTTP/2 + DNS-cached + parallel Range networking engine"
+repository = "https://github.com/SUDEEPBOTS/wirefetch"
+description = "Pure Rust high-throughput HTTP/2 + DNS-cached + adaptive 206 Range networking engine"
 
 [dependencies]
 bytes = "1"

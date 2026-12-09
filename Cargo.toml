@@ -1,9 +1,9 @@
 [workspace]
 resolver = "2"
 members = [
-  "crates/yuki-turbo-core",
-  "crates/yuki-turbo-cli",
-  "crates/yuki-turbo-napi",
+  "crates/wirefetch-core",
+  "crates/wirefetch-cli",
+  "crates/wirefetch-napi",
 ]
 
 [profile.release]

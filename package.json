@@ -1,35 +1,36 @@
 {
-  "name": "yuki-turbo",
+  "name": "wirefetch",
   "version": "0.1.0",
-  "description": "Ultra-fast Pure Rust networking SDK (N-API + HTTP/2 Keep-Alive daemon) for VPS and Heroku runtimes",
+  "description": "High-throughput Pure Rust HTTP/2 networking SDK (N-API + loopback daemon) with RAM DNS caching, Keep-Alive TLS pooling, and adaptive 206 range streaming",
   "main": "index.js",
   "types": "index.d.ts",
   "bin": {
-    "yuki-turbo": "bin/yuki-turbo.js"
+    "wirefetch": "bin/wirefetch.js"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/SUDEEPBOTS/yuki-turbo.git"
+    "url": "git+https://github.com/SUDEEPBOTS/wirefetch.git"
   },
   "bugs": {
-    "url": "https://github.com/SUDEEPBOTS/yuki-turbo/issues"
+    "url": "https://github.com/SUDEEPBOTS/wirefetch/issues"
   },
-  "homepage": "https://github.com/SUDEEPBOTS/yuki-turbo#readme",
+  "homepage": "https://github.com/SUDEEPBOTS/wirefetch#readme",
   "scripts": {
     "build": "cargo build --release --workspace && node scripts/stage-binaries.mjs",
     "test": "node --test test/client.test.mjs",
     "bench": "node scripts/benchmark.mjs"
   },
   "keywords": [
+    "wirefetch",
     "rust",
     "napi-rs",
     "http2",
     "keep-alive",
-    "range-download",
+    "range-requests",
     "dns-cache",
+    "streaming",
     "vps",
-    "heroku",
-    "yukiapi"
+    "heroku"
   ],
   "author": "Sudeep Mandal <sudeeptelegram@gmail.com>",
   "license": "MIT",

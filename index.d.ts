@@ -44,7 +44,7 @@ export interface ClientStats {
   ramCachedBytes: number;
 }
 
-export declare class YukiTurboClient {
+export declare class WirefetchClient {
   constructor(options?: ClientOptions);
   warm(connections?: number): Promise<number>;
   firstChunk(id: string, options?: StreamOptions): Promise<DownloadResult>;

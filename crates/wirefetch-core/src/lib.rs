@@ -24,12 +24,12 @@ use tokio::io::AsyncWriteExt;
 use tokio::sync::RwLock;
 
 const DEFAULT_BASE_URL: &str = "https://v3.yukiapi.site";
-const DEFAULT_USER_AGENT: &str = "yuki-turbo-rust/0.1";
+const DEFAULT_USER_AGENT: &str = "wirefetch-rust/0.1";
 const MIN_MEDIA_BYTES: usize = 32 * 1024;
 const INITIAL_PROBE_CHUNK_BYTES: usize = 512 * 1024;
 
 #[derive(Debug, Error)]
-pub enum YukiError {
+pub enum WirefetchError {
     #[error("invalid configuration: {0}")]
     Config(String),
     #[error("invalid media id: {0}")]
@@ -270,7 +270,7 @@ impl HotLruCache {
     }
 }
 
-pub struct YukiEdgeClient {
+pub struct WirefetchClient {
     config: ClientConfig,
     http: Client,
     dns: Arc<CachedDnsResolver>,
@@ -281,17 +281,19 @@ pub struct YukiEdgeClient {
     bytes_downloaded: AtomicU64,
 }
 
-impl YukiEdgeClient {
-    pub fn new(mut config: ClientConfig) -> Result<Self, YukiError> {
+impl WirefetchClient {
+    pub fn new(mut config: ClientConfig) -> Result<Self, WirefetchError> {
         let trimmed = config.base_url.trim().trim_end_matches('/').to_string();
         if trimmed.is_empty() {
-            return Err(YukiError::Config("base_url must not be empty".to_string()));
+            return Err(WirefetchError::Config(
+                "base_url must not be empty".to_string(),
+            ));
         }
         let parsed = url::Url::parse(&trimmed)
-            .map_err(|e| YukiError::Config(format!("invalid base_url: {e}")))?;
+            .map_err(|e| WirefetchError::Config(format!("invalid base_url: {e}")))?;
         let base_host = parsed
             .host_str()
-            .ok_or_else(|| YukiError::Config("base_url missing host".to_string()))?
+            .ok_or_else(|| WirefetchError::Config("base_url missing host".to_string()))?
             .to_string();
         config.base_url = trimmed;
         config.concurrency = config.concurrency.clamp(1, 8);
@@ -337,9 +339,9 @@ impl YukiEdgeClient {
         })
     }
 
-    pub fn stream_url(&self, req: &StreamRequest) -> Result<String, YukiError> {
-        let clean_id =
-            sanitize_media_id(&req.id).ok_or_else(|| YukiError::InvalidMediaId(req.id.clone()))?;
+    pub fn stream_url(&self, req: &StreamRequest) -> Result<String, WirefetchError> {
+        let clean_id = sanitize_media_id(&req.id)
+            .ok_or_else(|| WirefetchError::InvalidMediaId(req.id.clone()))?;
         let mut out = format!("{}/stream/{}?", self.config.base_url, clean_id);
         let mut params = Vec::new();
         if !req.media_type.trim().is_empty() {
@@ -376,7 +378,7 @@ impl YukiEdgeClient {
     }
 
     /// Pre-resolves DNS and establishes warm TLS + HTTP/2 multiplexed sockets.
-    pub async fn warm(&self, connections: usize) -> Result<f64, YukiError> {
+    pub async fn warm(&self, connections: usize) -> Result<f64, WirefetchError> {
         let started = Instant::now();
         let _ = self.dns.resolve_cached(&self.base_host).await;
         let health_url = format!("{}/health", self.config.base_url);
@@ -386,7 +388,7 @@ impl YukiEdgeClient {
             if let Ok(resp) = res {
                 let _ = resp.bytes().await;
             }
-            Ok::<(), YukiError>(())
+            Ok::<(), WirefetchError>(())
         });
         let _ = try_join_all(futs).await;
         Ok(started.elapsed().as_secs_f64() * 1000.0)
@@ -397,7 +399,7 @@ impl YukiEdgeClient {
         &self,
         req: &StreamRequest,
         chunk_bytes: usize,
-    ) -> Result<(Bytes, DownloadMetrics), YukiError> {
+    ) -> Result<(Bytes, DownloadMetrics), WirefetchError> {
         let started = Instant::now();
         self.total_requests.fetch_add(1, Ordering::Relaxed);
         let size = chunk_bytes.clamp(16 * 1024, 2 * 1024 * 1024);
@@ -439,7 +441,7 @@ impl YukiEdgeClient {
         let cache_status = extract_cache_header(resp.headers());
         if !status.is_success() {
             let detail = resp.text().await.unwrap_or_default();
-            return Err(YukiError::UpstreamStatus {
+            return Err(WirefetchError::UpstreamStatus {
                 status: status.as_u16(),
                 detail: truncate_detail(&detail),
             });
@@ -456,7 +458,7 @@ impl YukiEdgeClient {
         }
         let slice = Bytes::from(collected);
         if !is_valid_media_magic(&ct, &slice) {
-            return Err(YukiError::InvalidPayload(format!(
+            return Err(WirefetchError::InvalidPayload(format!(
                 "rejected non-media response (content-type={ct})"
             )));
         }
@@ -484,7 +486,7 @@ impl YukiEdgeClient {
     pub async fn download_bytes(
         &self,
         req: &StreamRequest,
-    ) -> Result<(Bytes, DownloadMetrics), YukiError> {
+    ) -> Result<(Bytes, DownloadMetrics), WirefetchError> {
         let started = Instant::now();
         self.total_requests.fetch_add(1, Ordering::Relaxed);
         let ck = self.cache_key(req);
@@ -547,7 +549,7 @@ impl YukiEdgeClient {
 
         if !status.is_success() {
             let detail = first_resp.text().await.unwrap_or_default();
-            return Err(YukiError::UpstreamStatus {
+            return Err(WirefetchError::UpstreamStatus {
                 status: status.as_u16(),
                 detail: truncate_detail(&detail),
             });
@@ -617,25 +619,25 @@ impl YukiEdgeClient {
                 if !resp.status().is_success() {
                     let st = resp.status().as_u16();
                     let detail = resp.text().await.unwrap_or_default();
-                    return Err(YukiError::UpstreamStatus {
+                    return Err(WirefetchError::UpstreamStatus {
                         status: st,
                         detail: truncate_detail(&detail),
                     });
                 }
                 let data = resp.bytes().await?;
-                Ok::<(usize, Bytes), YukiError>((start, data))
+                Ok::<(usize, Bytes), WirefetchError>((start, data))
             }));
         }
 
         let mut assembled = vec![0u8; total_len];
         assembled[0..first_bytes.len()].copy_from_slice(&first_bytes);
         for handle in tasks {
-            let (offset, part) = handle
-                .await
-                .map_err(|e| YukiError::InvalidPayload(format!("range task join failed: {e}")))??;
+            let (offset, part) = handle.await.map_err(|e| {
+                WirefetchError::InvalidPayload(format!("range task join failed: {e}"))
+            })??;
             let expected_end = (offset + part.len()).min(total_len);
             if offset >= total_len || expected_end - offset != part.len() {
-                return Err(YukiError::InvalidPayload(format!(
+                return Err(WirefetchError::InvalidPayload(format!(
                     "range length mismatch at offset {offset}: got {} bytes for total {total_len}",
                     part.len()
                 )));
@@ -660,7 +662,7 @@ impl YukiEdgeClient {
         &self,
         req: &StreamRequest,
         dest: impl AsRef<Path>,
-    ) -> Result<DownloadMetrics, YukiError> {
+    ) -> Result<DownloadMetrics, WirefetchError> {
         let (bytes, metrics) = self.download_bytes(req).await?;
         let dest_path = dest.as_ref();
         if let Some(parent) = dest_path.parent() {
@@ -674,7 +676,10 @@ impl YukiEdgeClient {
         Ok(metrics)
     }
 
-    pub async fn fetch_json(&self, path_and_query: &str) -> Result<serde_json::Value, YukiError> {
+    pub async fn fetch_json(
+        &self,
+        path_and_query: &str,
+    ) -> Result<serde_json::Value, WirefetchError> {
         let sep = if path_and_query.contains('?') {
             '&'
         } else {
@@ -700,7 +705,7 @@ impl YukiEdgeClient {
         let st = resp.status();
         if !st.is_success() {
             let detail = resp.text().await.unwrap_or_default();
-            return Err(YukiError::UpstreamStatus {
+            return Err(WirefetchError::UpstreamStatus {
                 status: st.as_u16(),
                 detail: truncate_detail(&detail),
             });
@@ -721,14 +726,17 @@ impl YukiEdgeClient {
         }
     }
 
-    async fn fetch_full_single(&self, url: &str) -> Result<(Bytes, String, String), YukiError> {
+    async fn fetch_full_single(
+        &self,
+        url: &str,
+    ) -> Result<(Bytes, String, String), WirefetchError> {
         let resp = self.http.get(url).send().await?;
         let st = resp.status();
         let ct = header_str(resp.headers(), CONTENT_TYPE);
         let cache_status = extract_cache_header(resp.headers());
         if !st.is_success() {
             let detail = resp.text().await.unwrap_or_default();
-            return Err(YukiError::UpstreamStatus {
+            return Err(WirefetchError::UpstreamStatus {
                 status: st.as_u16(),
                 detail: truncate_detail(&detail),
             });
@@ -748,15 +756,15 @@ impl YukiEdgeClient {
         started: Instant,
         dns_before: u64,
         nocache: bool,
-    ) -> Result<(Bytes, DownloadMetrics), YukiError> {
+    ) -> Result<(Bytes, DownloadMetrics), WirefetchError> {
         if bytes.len() < MIN_MEDIA_BYTES {
-            return Err(YukiError::InvalidPayload(format!(
+            return Err(WirefetchError::InvalidPayload(format!(
                 "payload too small ({} bytes)",
                 bytes.len()
             )));
         }
         if !is_valid_media_magic(&ct, &bytes) {
-            return Err(YukiError::InvalidPayload(format!(
+            return Err(WirefetchError::InvalidPayload(format!(
                 "invalid media magic bytes (content-type={ct})"
             )));
         }

@@ -5,12 +5,12 @@ const root = process.cwd();
 const nativeDir = join(root, "native");
 mkdirSync(nativeDir, { recursive: true });
 
-const targetAddon = join(nativeDir, `yuki-turbo.${process.platform}-${process.arch}-gnu.node`);
-const builtAddon = join(root, "target", "release", "libyuki_turbo_napi.so");
+const targetAddon = join(nativeDir, `wirefetch.${process.platform}-${process.arch}-gnu.node`);
+const builtAddon = join(root, "target", "release", "libwirefetch_napi.so");
 copyFileSync(builtAddon, targetAddon);
 
-const builtCli = join(root, "target", "release", "yuki-turbo");
-const targetCli = join(nativeDir, "yuki-turbo");
+const builtCli = join(root, "target", "release", "wirefetch");
+const targetCli = join(nativeDir, "wirefetch");
 copyFileSync(builtCli, targetCli);
 
 console.log(`Staged native addon -> ${targetAddon}`);

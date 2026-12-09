@@ -15,7 +15,7 @@
   <rect x="20" y="20" width="1160" height="240" rx="14" stroke="#1e293b" stroke-width="1.5" fill="none"/>
   <rect x="64" y="54" width="158" height="28" rx="14" fill="#0f172a" stroke="#38bdf8" stroke-width="1"/>
   <text x="143" y="73" text-anchor="middle" fill="#38bdf8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" font-weight="700" letter-spacing="0.8">NATIVE RUST SDK</text>
-  <text x="64" y="146" fill="url(#accent)" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="62" font-weight="800" letter-spacing="-1.5">yuki-turbo</text>
+  <text x="64" y="146" fill="url(#accent)" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="64" font-weight="800" letter-spacing="-1.5">wirefetch</text>
   <text x="66" y="188" fill="#e2e8f0" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="21" font-weight="500">HTTP/2 Keep-Alive Pooling  •  RAM DNS Pinning  •  Adaptive 206 Range Streaming</text>
   <text x="66" y="226" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14">Node.js N-API Addon  |  Loopback Rust Daemon for Python  |  Built for VPS &amp; Heroku</text>
 </svg>

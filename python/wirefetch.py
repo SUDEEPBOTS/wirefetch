@@ -1,7 +1,7 @@
-"""Zero-dependency Python bridge for the Pure Rust `yuki-turbo` loopback daemon.
+"""Zero-dependency Python bridge for the Pure Rust `wirefetch` loopback daemon.
 
 Allows Python bots (YukkiMusic, AloneMusic, Pyrogram/PyTgCalls) on VPS or Heroku
-to route downloads through Rust's HTTP/2 Keep-Alive pool, cached DNS, and parallel Range engine.
+to route downloads through Rust's HTTP/2 Keep-Alive pool, cached DNS, and adaptive 206 Range engine.
 """
 
 from __future__ import annotations
@@ -15,26 +15,26 @@ import urllib.request
 from pathlib import Path
 
 
-def find_yuki_turbo_binary() -> str:
-    env_bin = os.getenv("YUKI_TURBO_BIN", "").strip()
+def find_wirefetch_binary() -> str:
+    env_bin = os.getenv("WIREFETCH_BIN", "").strip()
     if env_bin and Path(env_bin).exists():
         return env_bin
     pkg_root = Path(__file__).resolve().parent.parent
     candidates = [
-        pkg_root / "native" / "yuki-turbo",
-        pkg_root / "target" / "release" / "yuki-turbo",
+        pkg_root / "native" / "wirefetch",
+        pkg_root / "target" / "release" / "wirefetch",
     ]
     for cand in candidates:
         if cand.exists():
             return str(cand)
-    which_bin = shutil.which("yuki-turbo")
+    which_bin = shutil.which("wirefetch")
     if which_bin:
         return which_bin
-    raise FileNotFoundError("yuki-turbo Rust binary not found; build with `npm run build`.")
+    raise FileNotFoundError("wirefetch Rust binary not found; build with `npm run build`.")
 
 
-class YukiTurboSidecar:
-    """Manages a local `yuki-turbo daemon` process on loopback (`127.0.0.1`)."""
+class WirefetchSidecar:
+    """Manages a local `wirefetch daemon` process on loopback (`127.0.0.1`)."""
 
     def __init__(
         self,
@@ -60,7 +60,7 @@ class YukiTurboSidecar:
     def start(self, wait_timeout_sec: float = 5.0) -> str:
         if self._proc and self._proc.poll() is None:
             return self.local_base_url
-        bin_path = find_yuki_turbo_binary()
+        bin_path = find_wirefetch_binary()
         args = [
             bin_path,
             "daemon",
@@ -88,7 +88,7 @@ class YukiTurboSidecar:
                     return self.local_base_url
             except OSError:
                 time.sleep(0.05)
-        raise TimeoutError(f"yuki-turbo daemon did not open {self.host}:{self.port} in {wait_timeout_sec}s")
+        raise TimeoutError(f"wirefetch daemon did not open {self.host}:{self.port} in {wait_timeout_sec}s")
 
     def download_file(self, video_id: str, dest_path: str, media_type: str = "audio", quality: str = "") -> Path:
         out = Path(dest_path)
@@ -108,7 +108,7 @@ class YukiTurboSidecar:
                 self._proc.kill()
         self._proc = None
 
-    def __enter__(self) -> "YukiTurboSidecar":
+    def __enter__(self) -> "WirefetchSidecar":
         self.start()
         return self
 

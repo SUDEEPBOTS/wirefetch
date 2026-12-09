@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-const { YukiTurboClient, spawnDaemon } = require("../index.js");
+const { WirefetchClient, spawnDaemon } = require("../index.js");
 
 function makeFakeMp4(totalBytes) {
   const buf = Buffer.alloc(totalBytes);
@@ -18,7 +18,7 @@ function makeFakeMp4(totalBytes) {
   return buf;
 }
 
-test("Pure Rust YukiTurboClient performs Keep-Alive warm, firstChunk, parallel Range assembly, RAM hit, and file write", async () => {
+test("Pure Rust WirefetchClient performs Keep-Alive warm, firstChunk, adaptive Range assembly, RAM hit, and file write", async () => {
   const payload = makeFakeMp4(2_400_000);
   let rangeRequests = 0;
 
@@ -62,7 +62,7 @@ test("Pure Rust YukiTurboClient performs Keep-Alive warm, firstChunk, parallel R
   const addr = server.address();
   const baseUrl = `http://127.0.0.1:${addr.port}`;
 
-  const client = new YukiTurboClient({
+  const client = new WirefetchClient({
     baseUrl,
     apiKey: "test_key",
     concurrency: 4,
@@ -81,7 +81,7 @@ test("Pure Rust YukiTurboClient performs Keep-Alive warm, firstChunk, parallel R
     const full = await client.downloadBuffer("kJQP7kiw5Fk");
     assert.equal(full.metrics.bytes, payload.length);
     assert.equal(full.data.equals(payload), true);
-    assert.ok(full.metrics.parallelSegments >= 2, `expected parallel segments >= 2, got ${full.metrics.parallelSegments}`);
+    assert.ok(full.metrics.parallelSegments >= 2, `expected multi-segment >= 2, got ${full.metrics.parallelSegments}`);
     assert.ok(rangeRequests >= 3);
 
     const warmHit = await client.downloadBuffer("kJQP7kiw5Fk");
@@ -89,7 +89,7 @@ test("Pure Rust YukiTurboClient performs Keep-Alive warm, firstChunk, parallel R
     assert.equal(warmHit.metrics.cacheStatus, "LOCAL-RAM-HIT");
     assert.equal(warmHit.data.equals(payload), true);
 
-    const tmp = mkdtempSync(join(tmpdir(), "yuki-turbo-test-"));
+    const tmp = mkdtempSync(join(tmpdir(), "wirefetch-test-"));
     try {
       const outPath = join(tmp, "track.m4a");
       const fileMetrics = await client.downloadFile("kJQP7kiw5Fk", outPath);
@@ -110,7 +110,7 @@ test("Pure Rust YukiTurboClient performs Keep-Alive warm, firstChunk, parallel R
   }
 });
 
-test("Native Rust yuki-turbo daemon serves Python/HTTP clients over loopback", async () => {
+test("Native Rust wirefetch daemon serves Python/HTTP clients over loopback", async () => {
   const payload = makeFakeMp4(64_000);
   const origin = http.createServer((req, res) => {
     if (req.url === "/health") {

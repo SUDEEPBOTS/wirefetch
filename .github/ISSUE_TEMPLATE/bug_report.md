@@ -1,6 +1,6 @@
 ---
 name: Bug Report
-about: Report a bug or unexpected behavior in yuki-turbo
+about: Report a bug or unexpected behavior in wirefetch
 title: "[Bug]: "
 labels: bug
 ---
@@ -17,4 +17,4 @@ A clear and concise description of what happened.
 - OS & Arch (`uname -a`):
 - Node.js version (`node -v`):
 - Rust version (`rustc --version`):
-- `yuki-turbo` version:
+- `wirefetch` version:

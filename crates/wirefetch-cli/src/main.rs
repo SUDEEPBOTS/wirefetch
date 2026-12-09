@@ -9,14 +9,18 @@ use axum::{
 use serde_json::json;
 use std::collections::HashMap;
 use std::sync::Arc;
-use yuki_turbo_core::{ClientConfig, StreamRequest, YukiEdgeClient};
+use wirefetch_core::{ClientConfig, StreamRequest, WirefetchClient};
 
-fn env_or(key: &str, default_val: &str) -> String {
-    std::env::var(key)
-        .ok()
-        .map(|s| s.trim().to_string())
-        .filter(|s| !s.is_empty())
-        .unwrap_or_else(|| default_val.to_string())
+fn env_any(keys: &[&str], default_val: &str) -> String {
+    for key in keys {
+        if let Ok(v) = std::env::var(key) {
+            let trimmed = v.trim();
+            if !trimmed.is_empty() {
+                return trimmed.to_string();
+            }
+        }
+    }
+    default_val.to_string()
 }
 
 fn build_client(
@@ -24,7 +28,7 @@ fn build_client(
     api_key: String,
     concurrency: usize,
     cache_mb: usize,
-) -> Arc<YukiEdgeClient> {
+) -> Arc<WirefetchClient> {
     let cfg = ClientConfig {
         base_url,
         api_key,
@@ -32,20 +36,20 @@ fn build_client(
         cache_max_bytes: cache_mb * 1024 * 1024,
         ..Default::default()
     };
-    Arc::new(YukiEdgeClient::new(cfg).expect("valid client config"))
+    Arc::new(WirefetchClient::new(cfg).expect("valid client config"))
 }
 
-async fn daemon_health(State(client): State<Arc<YukiEdgeClient>>) -> impl IntoResponse {
+async fn daemon_health(State(client): State<Arc<WirefetchClient>>) -> impl IntoResponse {
     let stats = client.stats().await;
     Json(json!({
         "ok": true,
-        "engine": "yuki-turbo-daemon-rust",
+        "engine": "wirefetch-daemon-rust",
         "stats": stats
     }))
 }
 
 async fn daemon_stream(
-    State(client): State<Arc<YukiEdgeClient>>,
+    State(client): State<Arc<WirefetchClient>>,
     AxumPath(id): AxumPath<String>,
     Query(params): Query<HashMap<String, String>>,
     headers: HeaderMap,
@@ -139,7 +143,7 @@ async fn daemon_stream(
 }
 
 async fn daemon_meta(
-    State(client): State<Arc<YukiEdgeClient>>,
+    State(client): State<Arc<WirefetchClient>>,
     axum::extract::OriginalUri(uri): axum::extract::OriginalUri,
 ) -> impl IntoResponse {
     let pq = uri
@@ -178,11 +182,11 @@ fn parse_byte_range(raw: &str, total: usize) -> Option<(usize, usize)> {
 
 fn usage() {
     eprintln!(
-        "yuki-turbo (Pure Rust VPS/Heroku Accelerator)
+        "wirefetch (Pure Rust VPS/Heroku Accelerator)
 Commands:
-  yuki-turbo daemon [--addr 127.0.0.1:8787] [--base-url URL] [--key KEY] [--concurrency 4] [--cache-mb 64]
-  yuki-turbo get <ID> [-o OUT] [--video] [--quality 720] [--first-chunk] [--base-url URL] [--key KEY]
-  yuki-turbo bench <ID> [--video] [--quality 360] [--iterations 3] [--base-url URL] [--key KEY]"
+  wirefetch daemon [--addr 127.0.0.1:8787] [--base-url URL] [--key KEY] [--concurrency 4] [--cache-mb 64]
+  wirefetch get <ID> [-o OUT] [--video] [--quality 720] [--first-chunk] [--base-url URL] [--key KEY]
+  wirefetch bench <ID> [--video] [--quality 360] [--iterations 3] [--base-url URL] [--key KEY]"
     );
 }
 
@@ -194,9 +198,15 @@ async fn main() {
         std::process::exit(1);
     }
 
-    let mut base_url = env_or("YUKI_API_URL", "https://v3.yukiapi.site");
-    let mut api_key = env_or("YUKI_API_KEY", "");
-    let mut addr = env_or("YUKI_DAEMON_ADDR", "127.0.0.1:8787");
+    let mut base_url = env_any(
+        &["WIREFETCH_API_URL", "YUKI_API_URL"],
+        "https://v3.yukiapi.site",
+    );
+    let mut api_key = env_any(&["WIREFETCH_API_KEY", "YUKI_API_KEY"], "");
+    let mut addr = env_any(
+        &["WIREFETCH_DAEMON_ADDR", "YUKI_DAEMON_ADDR"],
+        "127.0.0.1:8787",
+    );
     let mut concurrency: usize = 4;
     let mut cache_mb: usize = 64;
     let mut out_path = String::new();
@@ -269,9 +279,7 @@ async fn main() {
     match args[1].as_str() {
         "daemon" => {
             let warm_ms = client.warm(concurrency).await.unwrap_or(0.0);
-            println!(
-                "yuki-turbo daemon listening on http://{addr} (pre-warmed in {warm_ms:.1} ms)"
-            );
+            println!("wirefetch daemon listening on http://{addr} (pre-warmed in {warm_ms:.1} ms)");
             let app = Router::new()
                 .route("/health", get(daemon_health))
                 .route("/stream/:id", get(daemon_stream))

@@ -1,6 +1,6 @@
-# Contributing to yuki-turbo
+# Contributing to wirefetch
 
-We welcome contributions to `yuki-turbo`!
+We welcome contributions to `wirefetch`!
 
 ## Development Setup
 
@@ -8,8 +8,8 @@ We welcome contributions to `yuki-turbo`!
 2. Clone the repository and build locally:
 
 ```bash
-git clone https://github.com/SUDEEPBOTS/yuki-turbo.git
-cd yuki-turbo
+git clone https://github.com/SUDEEPBOTS/wirefetch.git
+cd wirefetch
 cargo test --workspace
 npm run build
 npm test
@@ -17,6 +17,6 @@ npm test
 
 ## Coding Standards
 
-- Keep `crates/yuki-turbo-core` focused purely on networking, pooling, DNS resolution, range chunking, caching, and payload validation.
+- Keep `crates/wirefetch-core` focused purely on networking, pooling, DNS resolution, range chunking, caching, and payload validation.
 - Run `cargo fmt --all` and `cargo clippy --workspace --all-targets -- -D warnings` before opening a pull request.
 - Never commit API keys, cookies, or credentials. Always read secrets from environment variables (e.g., `YUKI_API_KEY`).

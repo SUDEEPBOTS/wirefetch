@@ -1,7 +1,7 @@
 use napi::bindgen_prelude::*;
 use napi_derive::napi;
 use std::sync::Arc;
-use yuki_turbo_core::{ClientConfig, DownloadMetrics, StreamRequest, YukiEdgeClient as CoreClient};
+use wirefetch_core::{ClientConfig, DownloadMetrics, StreamRequest, WirefetchClient as CoreClient};
 
 #[napi(object)]
 pub struct JsClientOptions {
@@ -81,12 +81,12 @@ fn build_stream_req(id: String, opts: Option<JsStreamOptions>) -> StreamRequest 
 }
 
 #[napi]
-pub struct YukiTurboClient {
+pub struct WirefetchClient {
     inner: Arc<CoreClient>,
 }
 
 #[napi]
-impl YukiTurboClient {
+impl WirefetchClient {
     #[napi(constructor)]
     pub fn new(options: Option<JsClientOptions>) -> Result<Self> {
         let mut cfg = ClientConfig::default();
