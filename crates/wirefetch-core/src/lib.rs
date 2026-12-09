@@ -23,7 +23,7 @@ use thiserror::Error;
 use tokio::io::AsyncWriteExt;
 use tokio::sync::RwLock;
 
-const DEFAULT_BASE_URL: &str = "https://v3.yukiapi.site";
+const DEFAULT_BASE_URL: &str = "https://apiwirefetch.com";
 const DEFAULT_USER_AGENT: &str = "wirefetch-rust/0.1";
 const MIN_MEDIA_BYTES: usize = 32 * 1024;
 const INITIAL_PROBE_CHUNK_BYTES: usize = 512 * 1024;
@@ -616,33 +616,44 @@ impl WirefetchClient {
                     .header(RANGE, format!("bytes={start}-{end}"))
                     .send()
                     .await?;
-                if !resp.status().is_success() {
-                    let st = resp.status().as_u16();
-                    let detail = resp.text().await.unwrap_or_default();
-                    return Err(WirefetchError::UpstreamStatus {
-                        status: st,
-                        detail: truncate_detail(&detail),
-                    });
+                if resp.status() != StatusCode::PARTIAL_CONTENT {
+                    return Err(WirefetchError::InvalidPayload(format!(
+                        "range segment returned HTTP {}",
+                        resp.status().as_u16()
+                    )));
                 }
                 let data = resp.bytes().await?;
+                let expected = end - start + 1;
+                if data.len() != expected {
+                    return Err(WirefetchError::InvalidPayload(format!(
+                        "range length mismatch at {start}-{end}: got {} expected {expected}",
+                        data.len()
+                    )));
+                }
                 Ok::<(usize, Bytes), WirefetchError>((start, data))
             }));
         }
 
         let mut assembled = vec![0u8; total_len];
         assembled[0..first_bytes.len()].copy_from_slice(&first_bytes);
+        let mut range_failed = false;
         for handle in tasks {
-            let (offset, part) = handle.await.map_err(|e| {
-                WirefetchError::InvalidPayload(format!("range task join failed: {e}"))
-            })??;
-            let expected_end = (offset + part.len()).min(total_len);
-            if offset >= total_len || expected_end - offset != part.len() {
-                return Err(WirefetchError::InvalidPayload(format!(
-                    "range length mismatch at offset {offset}: got {} bytes for total {total_len}",
-                    part.len()
-                )));
+            match handle.await {
+                Ok(Ok((offset, part))) => {
+                    assembled[offset..offset + part.len()].copy_from_slice(&part);
+                }
+                _ => {
+                    range_failed = true;
+                    break;
+                }
             }
-            assembled[offset..expected_end].copy_from_slice(&part);
+        }
+        if range_failed {
+            // Edge PoP shard did not serve consistent 206 slices; recover cleanly via single stream.
+            let (bytes, ct2, cs2) = self.fetch_full_single(&url).await?;
+            return self
+                .finalize_download(ck, bytes, ct2, cs2, 1, started, dns_before, req.nocache)
+                .await;
         }
 
         self.finalize_download(

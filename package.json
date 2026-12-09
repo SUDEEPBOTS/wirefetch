@@ -1,6 +1,6 @@
 {
   "name": "wirefetch",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "High-throughput Pure Rust HTTP/2 networking SDK (N-API + loopback daemon) with RAM DNS caching, Keep-Alive TLS pooling, and adaptive 206 range streaming",
   "main": "index.js",
   "types": "index.d.ts",

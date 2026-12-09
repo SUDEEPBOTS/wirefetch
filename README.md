@@ -65,7 +65,7 @@ npm test
 import { WirefetchClient } from "wirefetch";
 
 const client = new WirefetchClient({
-  baseUrl: process.env.YUKI_API_URL || "https://v3.yukiapi.site",
+  baseUrl: process.env.YUKI_API_URL || "https://apiwirefetch.com",
   apiKey: process.env.YUKI_API_KEY,
   concurrency: 4,
   cacheMaxMb: 64,
@@ -112,7 +112,7 @@ Then point local HTTP requests to `http://127.0.0.1:8787/stream/<VIDEO_ID>`. See
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
-| `baseUrl` | `string` | `"https://v3.yukiapi.site"` | Upstream edge API origin URL. |
+| `baseUrl` | `string` | `"https://apiwirefetch.com"` | Upstream edge API origin URL. |
 | `apiKey` | `string` | `""` | API key sent via `X-API-Key` header and query parameter. |
 | `concurrency` | `number` | `4` | Maximum concurrent HTTP/2 segment workers (`1`–`8`). |
 | `cacheMaxMb` | `number` | `64` | In-memory LRU cache budget in MB (`0` disables caching). |
@@ -133,7 +133,7 @@ Then point local HTTP requests to `http://127.0.0.1:8787/stream/<VIDEO_ID>`. See
 
 ## Benchmarks
 
-Measured on Linux `x86_64` against `https://v3.yukiapi.site` (`kJQP7kiw5Fk`):
+Measured on Linux `x86_64` against `https://apiwirefetch.com` (`kJQP7kiw5Fk`):
 
 | Benchmark Case | Payload Size | Elapsed | Throughput | Cache State |
 | --- | --- | --- | --- | --- |

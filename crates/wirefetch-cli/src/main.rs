@@ -200,7 +200,7 @@ async fn main() {
 
     let mut base_url = env_any(
         &["WIREFETCH_API_URL", "YUKI_API_URL"],
-        "https://v3.yukiapi.site",
+        "https://apiwirefetch.com",
     );
     let mut api_key = env_any(&["WIREFETCH_API_KEY", "YUKI_API_KEY"], "");
     let mut addr = env_any(

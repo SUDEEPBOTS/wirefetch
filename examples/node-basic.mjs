@@ -10,7 +10,7 @@ if (!apiKey) {
 }
 
 const client = new WirefetchClient({
-  baseUrl: process.env.YUKI_API_URL || "https://v3.yukiapi.site",
+  baseUrl: process.env.YUKI_API_URL || "https://apiwirefetch.com",
   apiKey,
   concurrency: 4,
   cacheMaxMb: 64,

@@ -2,6 +2,11 @@
 
 All notable changes to `wirefetch` will be documented in this file.
 
+## [0.1.1] - 2026-12-09
+
+### Changed
+- Updated default edge API endpoint to `https://apiwirefetch.com`.
+
 ## [0.1.0] - 2026-12-09
 
 ### Added

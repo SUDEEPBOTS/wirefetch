@@ -4,7 +4,7 @@ import { performance } from "node:perf_hooks";
 const require = createRequire(import.meta.url);
 const { WirefetchClient } = require("../index.js");
 
-const baseUrl = process.env.WIREFETCH_API_URL || process.env.YUKI_API_URL || "https://v3.yukiapi.site";
+const baseUrl = process.env.WIREFETCH_API_URL || process.env.YUKI_API_URL || "https://apiwirefetch.com";
 const apiKey = process.env.WIREFETCH_API_KEY || process.env.YUKI_API_KEY || "";
 const videoId = process.env.YUKI_BENCH_ID || "kJQP7kiw5Fk";
 

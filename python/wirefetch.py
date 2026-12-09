@@ -39,7 +39,7 @@ class WirefetchSidecar:
     def __init__(
         self,
         api_key: str,
-        base_url: str = "https://v3.yukiapi.site",
+        base_url: str = "https://apiwirefetch.com",
         host: str = "127.0.0.1",
         port: int = 8787,
         concurrency: int = 4,
